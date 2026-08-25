@@ -9,7 +9,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult, ReadResourceResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { costRecipe, describePrice, priceForMargin, type Recipe } from './src/costing.ts'
-import { AttestationStore } from './src/provenance.ts'
+import { createAttestor } from 'mcp-app-attest'
 
 const DIST_DIR = import.meta.filename.endsWith('.ts')
   ? path.join(import.meta.dirname, 'dist')
@@ -38,7 +38,9 @@ const recipeSchema = z.object({
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: 'plate-cost', version: '0.1.0' })
-  const attestations = new AttestationStore()
+  // Secret from the environment when the process serving the resource may not
+  // be the one verifying the call; otherwise a random per-process key.
+  const attest = createAttestor({ secret: process.env.PLATE_COST_ATTEST_SECRET })
 
   registerAppTool(
     server,
@@ -75,7 +77,7 @@ export function createServer(): McpServer {
       // The point of the attestation: numbers a person typed into the widget
       // are measurements; the same fields arriving from the model are a guess
       // dressed as data. Both are costed — the caller is told which it got.
-      const { fromApp, reason } = attestations.verify(extra?._meta)
+      const { fromApp, reason } = attest.verify(extra?._meta)
       const inputsFrom = fromApp ? 'app' : 'model'
       if (process.env.PLATE_COST_DEBUG) {
         console.error(
@@ -154,16 +156,12 @@ export function createServer(): McpServer {
     { mimeType: RESOURCE_MIME_TYPE },
     async (): Promise<ReadResourceResult> => {
       const html = await fs.readFile(path.join(DIST_DIR, 'mcp-app.html'), 'utf-8')
-      // Minted per read and injected into the document the host renders. The
+      // Minted per read and substituted into the document the host renders. The
       // model is never shown this body, so it cannot echo the token back.
-      const token = attestations.issue()
+      // `inject` throws rather than serving a token-less document.
       return {
         contents: [
-          {
-            uri: RESOURCE_URI,
-            mimeType: RESOURCE_MIME_TYPE,
-            text: html.replace('__ATTESTATION_TOKEN__', token),
-          },
+          { uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: attest.inject(html) },
         ],
       }
     },

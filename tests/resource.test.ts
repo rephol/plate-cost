@@ -19,7 +19,7 @@ test('serves the widget with a fresh token substituted in', async () => {
   const a = one.contents[0].text as string
   const b = two.contents[0].text as string
 
-  assert.ok(!a.includes('__ATTESTATION_TOKEN__'), 'placeholder must be replaced')
+  assert.ok(!a.includes('__MCP_APP_ATTESTATION_TOKEN__'), 'placeholder must be replaced')
   assert.equal(a.length, b.length, 'documents differ only by the token')
 
   // Compare rather than parse: the bundle is minified, so any regex for the
@@ -27,5 +27,7 @@ test('serves the widget with a fresh token substituted in', async () => {
   let differing = 0
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) differing++
   assert.ok(differing > 0, 'each read must mint a distinct token')
-  assert.ok(differing <= 43, `only the token should differ, got ${differing} chars`)
+  // The token is `<expiry>.<nonce>.<hmac>` (~74 chars) and `inject` replaces
+  // every occurrence, so the bound covers a couple of substitutions.
+  assert.ok(differing <= 200, `only tokens should differ, got ${differing} chars`)
 })

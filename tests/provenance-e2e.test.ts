@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { ATTESTATION_KEY } from '../src/provenance.ts'
+import { ATTESTATION_KEY } from 'mcp-app-attest'
 import { createServer } from '../server.ts'
 
 const RECIPE = {
@@ -22,9 +22,10 @@ async function connect() {
 
 /** The token the server substituted into the served document. */
 function tokenFrom(html: string): string {
-  const m = html.match(/[A-Za-z0-9_-]{43}/g)
-  assert.ok(m?.length, 'expected a base64url token in the served document')
-  return m[m.length - 1]
+  // `<expiry>.<nonce>.<hmac>` — digits, then two base64url segments.
+  const m = html.match(/\d{10,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{40,}/g)
+  assert.ok(m?.length, 'expected a signed token in the served document')
+  return m[m.length - 1] as string
 }
 
 test('the full loop: served token round-trips and is trusted', async () => {

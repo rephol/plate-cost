@@ -6,13 +6,14 @@ import {
   type McpUiHostContext,
 } from '@modelcontextprotocol/ext-apps'
 import { costRecipe, describePrice, type Ingredient, type Unit } from './costing.ts'
-import { ATTESTATION_KEY } from './provenance.ts'
+import { TOKEN_PLACEHOLDER, attestedMeta } from 'mcp-app-attest/widget'
 import './mcp-app.css'
 
 // Replaced by the server when it serves this resource. If it is still the
-// placeholder we are running outside a host (vite dev), and calls will simply
-// be labelled model-sourced — which is the honest answer.
-const TOKEN = '__ATTESTATION_TOKEN__'
+// placeholder we are running outside a host (vite dev), and `attestedMeta`
+// sends no key at all — so the call is labelled model-sourced, which is the
+// honest answer, rather than looking like a forged token.
+const TOKEN = TOKEN_PLACEHOLDER
 
 const UNITS: Unit[] = ['g', 'kg', 'ml', 'l', 'pcs']
 
@@ -141,7 +142,7 @@ el('send').addEventListener('click', async () => {
     name: 'cost-recipe',
     arguments: { name: recipeName, ingredients: rows, yieldPortions: portions, overheadPerPortion: overhead },
     // The attestation: these numbers came from the form, not from the model.
-    _meta: { [ATTESTATION_KEY]: TOKEN },
+    _meta: attestedMeta(TOKEN),
   } as Parameters<typeof app.callServerTool>[0])
 
   await app.sendMessage({

@@ -33,7 +33,8 @@ a `tools/call` from a widget and one the model decided to make are indistinguish
 at the server. For most tools that does not matter. For a costing tool it decides
 whether you are doing arithmetic or laundering a guess.
 
-`src/provenance.ts` closes it. The server mints a short-lived token each time it
+[`mcp-app-attest`](https://github.com/rephol/mcp-app-attest) closes it — extracted
+from this repo, which is its first consumer. The server mints a short-lived token each time it
 serves the app resource and substitutes it into the document; the widget echoes it
 back in `_meta` on every call. The model never sees the resource body, so it cannot
 produce the token. Calls are answered either way — the response says which it got:
@@ -61,8 +62,9 @@ host's contract to keep. A compromised widget can send whatever it likes. Treat 
 as the difference between "typed into my form" and "produced by a language model",
 which is exactly what #746 asks for.
 
-The module is deliberately standalone. If it proves out, it is extractable as a
-library — but it was written because this app needed it, not before.
+It has since been extracted into [`mcp-app-attest`](https://github.com/rephol/mcp-app-attest),
+which switched to signed tokens rather than stored ones — see the "what didn't work"
+note below for why.
 
 ## Two things the domain gets wrong
 
