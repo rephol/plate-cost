@@ -86,7 +86,7 @@ overhead applied per portion rather than per batch.
 ```bash
 npm install
 npm run build      # bundles the widget to a single inlined HTML
-npm test           # 19 tests
+npm test           # 21 tests
 npm run dev        # widget standalone in a browser, no host
 ```
 
@@ -107,7 +107,7 @@ never substituted, so calls are labelled `model` — which is the honest answer.
 
 ## Status
 
-v0. Two tools (`cost-recipe`, `price-portion`), one widget, 19 tests.
+v0. Two tools (`cost-recipe`, `price-portion`), one widget, 21 tests.
 
 Not built: persistence between conversations, multi-recipe comparison, and anything
 touching the namespacing problem in
