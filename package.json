@@ -5,7 +5,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "test": "npm run build && node --experimental-strip-types --test tests/*.test.ts"
+    "test": "npm run build && node --experimental-strip-types --test tests/*.test.ts",
+    "serve": "npm run build && node --experimental-strip-types bin/http.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "express": "^5.2.1",
     "zod": "^4.4.3"
   },
   "description": "An MCP App that costs recipes and prices menu items \u2014 interactive calculator, deterministic maths, and provenance for model-vs-user inputs.",

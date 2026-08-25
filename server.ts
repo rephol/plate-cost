@@ -75,8 +75,14 @@ export function createServer(): McpServer {
       // The point of the attestation: numbers a person typed into the widget
       // are measurements; the same fields arriving from the model are a guess
       // dressed as data. Both are costed — the caller is told which it got.
-      const { fromApp } = attestations.verify(extra?._meta)
+      const { fromApp, reason } = attestations.verify(extra?._meta)
       const inputsFrom = fromApp ? 'app' : 'model'
+      if (process.env.PLATE_COST_DEBUG) {
+        console.error(
+          `[provenance] inputsFrom=${inputsFrom}${reason ? ` reason=${reason}` : ''} ` +
+            `meta=${JSON.stringify(extra?._meta ?? null)}`,
+        )
+      }
 
       const note = fromApp
         ? ''

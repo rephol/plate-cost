@@ -10,6 +10,12 @@ continues the conversation with figures you entered rather than figures it inven
 
 Built on [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) (`ext-apps`).
 
+![plate-cost running in the ext-apps reference host](docs/screenshot.jpg)
+
+*Running in the `basic-host` reference host from `ext-apps` — not Claude. The model
+proposed the recipe, the widget loaded it, and "Use these numbers" sent the corrected
+figures back into the conversation.*
+
 ## Why this is an app and not a tool
 
 Costing is exploration, not a question. You do not know the answer you want until
@@ -40,6 +46,13 @@ and when the numbers came from the model, the text reply says so:
 
 > Note: these figures came from the model, not from the calculator. Confirm the
 > purchase prices with the user before relying on them.
+
+Verified end to end against the reference host, not just in unit tests:
+
+```
+[provenance] inputsFrom=model  reason=missing  meta=null
+[provenance] inputsFrom=app    meta={..."io.platecost/app-attestation":"XfqGVAiP…"}
+```
 
 **What this is not.** Not authorisation, and not proof a human typed anything. It
 distinguishes *code paths*, not identities. If a host copies the resource text into
@@ -79,6 +92,18 @@ npm run dev        # widget standalone in a browser, no host
 
 Point an MCP client at `server.ts`. Outside a host the attestation placeholder is
 never substituted, so calls are labelled `model` — which is the honest answer.
+
+## What didn't work
+
+- **A stateless HTTP transport.** The first version built a fresh server per request,
+  which is fine for stateless tools and silently breaks this one: the attestation was
+  minted by a server instance that no longer existed when the widget called back, so
+  every widget call was rejected as `unknown`. The in-memory tests could not see it —
+  they share one instance. Only running against a real host exposed it.
+- **Blaming the SDK.** Before finding the above, the obvious suspect was `_meta` being
+  stripped in transit. It is not: the reference host forwards it intact through the
+  sandbox proxy. Worth knowing, because the whole mechanism depends on hosts doing so
+  and the spec does not require it.
 
 ## Status
 
