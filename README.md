@@ -86,7 +86,7 @@ overhead applied per portion rather than per batch.
 ## Try it
 
 ```bash
-npm install
+npm install    # pulls mcp-app-attest from npm
 npm run build      # bundles the widget to a single inlined HTML
 npm test           # 21 tests
 npm run dev        # widget standalone in a browser, no host
