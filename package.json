@@ -7,7 +7,8 @@
     "build": "vite build",
     "dev": "vite",
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.ts",
-    "serve": "npm run build && node --experimental-strip-types bin/http.ts"
+    "serve": "npm run build && node --experimental-strip-types bin/http.ts",
+    "start": "node --experimental-strip-types bin/stdio.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -92,8 +92,33 @@ npm test           # 21 tests
 npm run dev        # widget standalone in a browser, no host
 ```
 
-Point an MCP client at `server.ts`. Outside a host the attestation placeholder is
-never substituted, so calls are labelled `model` — which is the honest answer.
+### In Claude Desktop
+
+Build first, then add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "plate-cost": {
+      "command": "node",
+      "args": ["--experimental-strip-types", "/absolute/path/to/plate-cost/bin/stdio.ts"]
+    }
+  }
+}
+```
+
+`npm start` runs the same thing directly. Requires Node 22+ for type stripping.
+
+### Against an MCP Apps host over HTTP
+
+```bash
+npm run serve      # http://localhost:3001/mcp
+```
+
+Used with the `basic-host` example from `ext-apps` to produce the screenshot above.
+
+Outside any host the attestation placeholder is never substituted, so calls are
+labelled `model` — which is the honest answer.
 
 ## What didn't work
 
